@@ -1,8 +1,9 @@
 # Omanote for the Omarchy bar
 
 A bar widget for [Omanote](https://github.com/TinyWorkshopDesign/omanote), the
-quick-notes scratchpad for Linux, macOS, iOS and Android that syncs with Joplin Server
-and looks like Omarchy.
+quick-notes scratchpad for Linux, macOS, iOS and Android that looks like Omarchy. It works
+on its own, with notes kept only on this computer, or synced with Joplin Server: the server
+is optional.
 
 > **This plugin needs the Omanote app.** The panel reads and writes notes through the
 > app (its database, its sync with Joplin Server); on its own it shows nothing. Install

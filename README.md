@@ -2,10 +2,15 @@
 
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/K8C82AR8S0)
 
-Quick notes synced with **Joplin Server**, with the look of **Omarchy**. One app for
-**Linux, macOS, iOS and Android**, in 8 languages.
+Quick notes with the look of **Omarchy**, on their own or synced with **Joplin Server**.
+One app for **Linux, macOS, iOS and Android**, in 8 languages.
 
-The server is never modified: Omanote speaks the same protocol as the official Joplin
+**A server is optional.** At first launch choose **Use without a server**: the notes stay
+in a local notebook on the device and everything but sync works. Connect a Joplin Server
+later (Settings → Account & Sync → *Connect to Joplin Server*) and those notes are uploaded
+to it.
+
+With a server, it is never modified: Omanote speaks the same protocol as the official Joplin
 clients (sync target version 3), writes the same `<id>.md` items and uses the same
 end-to-end encryption. Joplin and Omanote live side by side on the same account.
 
