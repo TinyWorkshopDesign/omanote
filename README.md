@@ -10,7 +10,7 @@ in a local notebook on the device and everything but sync works. Connect a Jopli
 later (Settings → Account & Sync → *Connect to Joplin Server*) and those notes are uploaded
 to it.
 
-![Omanote on Omarchy: folders, the note list and a note with a heading, a calculation and a checklist](design/screenshot.png)
+![Omanote on Omarchy: folders, the note list and a note with a heading, a calculation and a checklist with one item ticked](design/screenshot.png)
 
 With a server, it is never modified: Omanote speaks the same protocol as the official Joplin
 clients (sync target version 3), writes the same `<id>.md` items and uses the same
