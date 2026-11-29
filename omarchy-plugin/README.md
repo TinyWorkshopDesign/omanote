@@ -5,9 +5,12 @@ quick-notes scratchpad for Linux, macOS, iOS and Android that looks like Omarchy
 on its own, with notes kept only on this computer, or synced with Joplin Server: the server
 is optional.
 
-> **This plugin needs the Omanote app.** The panel reads and writes notes through the
-> app (its database, its sync with Joplin Server); on its own it shows nothing. Install
-> the app first: see [Requirements](#requirements).
+> **This plugin needs the Omanote desktop app:
+> [TinyWorkshopDesign/omanote](https://github.com/TinyWorkshopDesign/omanote)**
+> ([download](https://github.com/TinyWorkshopDesign/omanote/releases/latest)). The panel
+> reads and writes notes through the app's database (and its sync with Joplin Server, if
+> you use one); on its own it shows nothing. Install the app first: see
+> [Requirements](#requirements).
 
 ![The panel: Folders → Notes → Note](preview.png)
 
@@ -45,18 +48,28 @@ back arrow at the top left.
 
 Notes are read and written through the app's command line (`omanote-cli` when it is
 installed, otherwise the `omanote` app itself, which takes the same commands); it uses
-the app's own database, so the app picks up changes immediately and syncs them with
-Joplin.
+the app's own database, so the app picks up changes immediately and, with a server,
+syncs them with Joplin.
 The widget does nothing in the background; it reads the data when the panel opens.
 
 The panel edits the note's Markdown as plain text around its images: checkboxes,
 headings and rich text show as Markdown. Recently Deleted, new folders and sorting are
-in the app only. Images are downloaded from Joplin Server the first time they show
+in the app only. With a server, images are downloaded from Joplin Server the first time they show
 (`omanote resource`), drawings are stored with `omanote sketch`.
 
 The panel follows the language set in Omarchy (Setup > Region > Language) in English,
 Italian, Spanish, French, German, Portuguese, Dutch and Polish; other languages show
 English.
+
+## The desktop app
+
+[Omanote](https://github.com/TinyWorkshopDesign/omanote) is the full app the panel works
+with: folders, the note list and the editor in three columns, inline calculations,
+checklists, sketches, OCR, end-to-end encryption, a CLI and an MCP server for AI agents.
+Its source, documentation and downloads are in
+[TinyWorkshopDesign/omanote](https://github.com/TinyWorkshopDesign/omanote).
+
+[![The Omanote desktop app on Omarchy](https://raw.githubusercontent.com/TinyWorkshopDesign/omanote/main/design/screenshot.png)](https://github.com/TinyWorkshopDesign/omanote)
 
 ## Requirements
 
