@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "tinyworkshop.omanote",
   "name": "Omanote",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "author": "TinyWorkshopDesign",
   "license": "MIT",
   "description": "Omanote in the bar, like the app on a phone: folders, notes and the note itself, editable right in the panel. Requires the Omanote app, which works on its own (no server needed) or syncs the notes with Joplin Server.",
