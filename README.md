@@ -17,7 +17,8 @@ clients (sync target version 3), writes the same `<id>.md` items and uses the sa
 end-to-end encryption. Joplin and Omanote live side by side on the same account.
 
 > **Status: preview.** Verified end to end on macOS against a real Joplin Server with E2EE,
-> and on Omarchy 4. iOS and Android builds are not set up yet.
+> and on Omarchy 4. iOS and Android run as debug builds on a few devices; there is nothing to
+> download for them yet.
 
 ## Download
 
@@ -86,6 +87,9 @@ keep being updated by hand or by the package manager.
 - **Images**: dropping or pasting an image asks whether to insert it as an **image** (`I`) or
   as **OCR text** (`T`). Images become Joplin attachments (E2EE-encrypted) and show in Joplin
   clients; images attached in Joplin show in Omanote.
+- **Photos on phones**: a toolbar button adds pictures from the gallery or the camera. JPEG
+  photos are scaled to at most 2560 px and HEIC becomes JPEG; the EXIF data, position included,
+  is kept when the system hands it over.
 - **Handwriting and sketches**: the pencil button (`⌘⇧D`) opens a canvas for an Apple Pencil,
   a graphics tablet, a mouse or a finger: ballpoint pen, pencil and highlighter, a pixel or
   stroke eraser, theme colours or any colour you pick (the last ones are kept), undo and redo,
@@ -95,8 +99,9 @@ keep being updated by hand or by the package manager.
   reopen and edit it: its strokes are saved inside the image. When a pen is in use, a
   resting palm does not draw.
 - **OCR**: "Text" puts the image's content into the note. `⌘⇧O` captures a screen region.
-  Everything runs on the device: Apple Vision on macOS/iOS, tesseract on Linux (already part
-  of Omarchy, honours `OMARCHY_OCR_LANGS`).
+  Everything runs on the device: Apple Vision on macOS/iOS, ML Kit on Android (Latin
+  alphabets, model included in the app), tesseract on Linux (already part of Omarchy, honours
+  `OMARCHY_OCR_LANGS`).
 
 **Joplin**
 - **Working notebook**: Omanote shows one Joplin notebook (its sub-notebooks become the
@@ -189,7 +194,7 @@ The E2EE tests use vectors generated with Joplin's own JavaScript crypto code.
 
 ## Roadmap
 
-Tags, signed iOS and Android builds, OCR on Android, scheduled timer notifications on mobile.
+Tags, signed iOS and Android builds, scheduled timer notifications on mobile.
 
 ## License
 

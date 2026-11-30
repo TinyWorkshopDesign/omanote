@@ -2,6 +2,7 @@ package app.omanote
 
 import android.graphics.Color
 import android.os.Bundle
+import android.os.Environment
 import android.view.View
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -19,6 +20,7 @@ class MainActivity : TauriActivity() {
       navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
     )
     super.onCreate(savedInstanceState)
+    deleteCameraCopies()
     window.decorView.setBackgroundColor(Color.parseColor("#1a1b26"))
     val content = findViewById<View>(android.R.id.content)
     ViewCompat.setOnApplyWindowInsetsListener(content) { v, insets ->
@@ -30,5 +32,16 @@ class MainActivity : TauriActivity() {
       v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
       WindowInsetsCompat.CONSUMED
     }
+  }
+
+  /**
+   * A photo taken from a note goes through a file that wry's file chooser never
+   * deletes (RustWebChromeClient.createImageFile). The note has its own copy, so
+   * the leftovers of earlier runs go.
+   */
+  private fun deleteCameraCopies() {
+    getExternalFilesDir(Environment.DIRECTORY_PICTURES)
+      ?.listFiles { f -> f.name.startsWith("JPEG_") && f.name.endsWith(".jpg") }
+      ?.forEach { it.delete() }
   }
 }

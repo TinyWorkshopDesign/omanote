@@ -45,6 +45,8 @@ targets:
         # window to a scene only when this manifest enables multiple scenes.
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: true
+        # Without it iOS ends the app when "Take Photo" is chosen for a note's image.
+        NSCameraUsageDescription: Take photos to insert into your notes.
         UIRequiredDeviceCapabilities: [arm64, metal]
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

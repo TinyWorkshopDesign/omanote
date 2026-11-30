@@ -1178,6 +1178,10 @@ pub fn run() {
         }));
         builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     }
+    #[cfg(target_os = "android")]
+    {
+        builder = builder.plugin(ocr::android_plugin());
+    }
 
     let app = builder
         .plugin(tauri_plugin_opener::init())

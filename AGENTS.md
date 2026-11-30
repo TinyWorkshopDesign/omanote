@@ -33,9 +33,20 @@ repo or its history (code, docs, licenses, manifests, commit authors). Do not na
   Markdown marks, renders Joplin rich-text HTML (`<span style="color">` across lines, `<img
   src=":/id" width>`, simple tags, `&nbsp;`/entities, `\` escapes, `++underline++`) and
   inline attachment images (several per line). Raw syntax reappears on the lines holding the
-  cursor; images stay visible there too. Underline is `++…++` (Joplin), not `__…__`
+  cursor, except images, which always stay images: their source is an atomic range (the
+  cursor steps over it, one Backspace removes it, as the ✕ does). Underline is `++…++` (Joplin), not `__…__`
   (Markdown bold).
 - OCR with Apple Vision (tested in the real app); tesseract/grim/slurp path for Linux.
+  Android (2026-11-30, run on a Pixel Fold, Android 17: four lines with Italian, Polish, German
+  and Spanish letters read exactly in about 0.3 s): ML Kit Text Recognition 16.0.1, Latin model inside the app (`OcrPlugin.kt` in `gen/android`,
+  registered by `ocr::android_plugin()`, not callable from the page: no permission is granted).
+  `ocr::recognize` blocks and passes the image through a file in the cache folder, deleted after
+  use. ML Kit keeps images and text on the phone but reports usage metrics to Google
+  through `com.google.android.datatransport`; the manifest removes that library's
+  `TransportBackendDiscovery`, so the reports are dropped (the phone's log says "Transport
+  backend 'cct' is not registered"; the network itself was not watched). Type-check without the NDK: `cargo check -p
+  omanote --lib --target aarch64-linux-android` with `CC_/CXX_/AR_aarch64_linux_android` set to
+  stubs that write empty files (and a separate `CARGO_TARGET_DIR`).
 - 8 LTR languages; Omarchy look (JetBrains Mono, 22 bundled themes, live system theme).
 - Navigation (2026-11 revamp, folder-centred like a classic notes app, Omarchy look): the
   layout follows the window width, not the platform (`routes/+page.svelte`): ≥ 1000 px three
@@ -129,6 +140,26 @@ repo or its history (code, docs, licenses, manifests, commit authors). Do not na
   Local files are `resources/<id>.<ext>`, built only by `Store::blob_path`: `id` and
   `file_extension` come from the server, so the id must be 32 hex digits and the extension
   keeps only ASCII letters and digits (≤ 20); `fetch_resource` ignores malformed ids.
+- iOS zooms the page into text fields under 16 px and stays zoomed: on iOS `+page.svelte` sets
+  `maximum-scale=1` in the viewport tag (checked in the iPhone simulator).
+- Photos on phones (`status.mobile`, toolbar button "Add image", 2026-11-30): file inputs in
+  `+page.svelte`. iOS shows its own menu (library, camera, files) and needs
+  `NSCameraUsageDescription` (in `project.yml` and `Info.plist`), or it ends the app at "Take
+  Photo". Android gets a menu: gallery, or a second input with `capture` that wry's
+  `RustWebChromeClient` turns into `ACTION_IMAGE_CAPTURE`, which needs the `<queries>` entry in
+  the manifest and no CAMERA permission (a declared one would have to be granted). wry never
+  deletes the camera's file: `MainActivity.deleteCameraCopies()` does at the next start.
+  `lib/photo.ts` (`tests/photo.test.ts`) fits JPEG photos to 2560 px (Android sends bytes as
+  JSON numbers) and turns HEIC into JPEG; other formats stay as they are. GPS and the other
+  EXIF data are **kept on purpose** (owner's choice): `lib/exif.ts` copies them into the scaled
+  JPEG, with orientation 1 and no thumbnail (`tests/exif.test.ts`). Android itself hides the
+  position in photos picked from the gallery from apps without `ACCESS_MEDIA_LOCATION`. Checked with
+  mock data (`?platform=android|ios`) and in the iPhone simulator (iOS 27.2: two photos, one
+  HEIC, stored as 2560 px JPEGs, GPS kept; iOS hands HEIC library photos over as JPEG; the camera opens). On a Pixel Fold
+  (Android 17, debug APK) the owner tried it all (reported 2026-11-30): taking a photo, picking
+  one from the gallery, "Text (OCR)", writing and Backspace below a photo, opening and closing
+  the Fold with the camera open. It works, but **inserting a photo is very slow** there (see
+  Known gaps). Nothing is checked on a real iPhone.
 - Handwriting and sketches (`lib/components/Sketch.svelte`, header button and Mod-Shift-D):
   one Omarchy toolbar over two engines. Tools: ballpoint pen, pencil, highlighter (and
   fountain pen on iPadOS), a pixel eraser and a stroke eraser (tap the eraser again to
@@ -320,10 +351,15 @@ repo or its history (code, docs, licenses, manifests, commit authors). Do not na
 
 **Known gaps / next steps**
 - Tags are synced but not shown.
+- Android: inserting a photo is very slow (Pixel Fold, debug APK, 2026-11-30). **Not measured
+  yet.** Suspects, from reading the code: the bytes cross the IPC as a JSON array of numbers,
+  which `body_bytes()` clones and then parses (an unoptimised Rust build makes this worse);
+  `preparePhoto` decodes and re-encodes the picture before the Image / Text question; nothing
+  on screen says that work is going on. Time the steps, and a release build, before changing it.
 - Sketches made before editable sketches (2026-10-17) hold no strokes and can only be
   replaced; another client that re-encodes a sketch PNG drops its strokes too.
 - Mobile: timer notifications are not scheduled, so they do not fire while the app is
-  suspended; OCR on Android missing (ML Kit plugin planned).
+  suspended.
 - Items the sync cannot read are skipped; their errors now go to
   `<data dir>/sync-errors.log` (last ~500 lines). `fetch_resource` fetches an unknown
   resource item from the server on demand, and Settings → "Risincronizza tutto"
@@ -431,7 +467,7 @@ repo or its history (code, docs, licenses, manifests, commit authors). Do not na
 cargo test                          # all Rust tests (core, CLI/MCP, app: timer, theme, OCR)
 npm run --prefix app test           # calculator and note-mode tests
 npm run --prefix app check          # Svelte/TypeScript type check
-npm run --prefix app dev            # UI in a browser with mock data (src/lib/mock.ts; add ?setup for first run)
+npm run --prefix app dev            # UI in a browser with mock data (src/lib/mock.ts; add ?setup for first run, ?platform=android or ios for phones)
 npm run --prefix app tauri dev      # desktop app
 cargo run -p omanote-cli -- --help  # CLI
 ```
