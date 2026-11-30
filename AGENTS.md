@@ -33,7 +33,8 @@ repo or its history (code, docs, licenses, manifests, commit authors). Do not na
   Markdown marks, renders Joplin rich-text HTML (`<span style="color">` across lines, `<img
   src=":/id" width>`, simple tags, `&nbsp;`/entities, `\` escapes, `++underline++`) and
   inline attachment images (several per line). Raw syntax reappears on the lines holding the
-  cursor; images stay visible there too. Underline is `++…++` (Joplin), not `__…__`
+  cursor, except images, which always stay images: their source is an atomic range (the
+  cursor steps over it, one Backspace removes it, as the ✕ does). Underline is `++…++` (Joplin), not `__…__`
   (Markdown bold).
 - OCR with Apple Vision (tested in the real app); tesseract/grim/slurp path for Linux.
   Android (2026-11-30, run on a Pixel Fold, Android 17: four lines with Italian, Polish, German

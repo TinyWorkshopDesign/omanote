@@ -545,12 +545,7 @@ class ImageWidget extends WidgetType {
     remove.innerHTML = icons.close;
     remove.title = this.alt;
     /** Where the image's source text starts. */
-    const start = () => {
-      const pos = view.posAtDOM(wrap);
-      const doc = view.state.doc.toString();
-      // Replacing widget: pos is the start; trailing widget: pos is the end.
-      return doc.slice(pos, pos + this.len).toLowerCase().includes(this.id) ? pos : pos - this.len;
-    };
+    const start = () => view.posAtDOM(wrap);
     remove.onmousedown = (e) => {
       // Removes the reference only; the attachment stays in Joplin.
       e.preventDefault();
@@ -622,12 +617,19 @@ function activeLines(state: EditorState): Set<number> {
   return lines;
 }
 
-function buildPreview(view: EditorView, resolve: ResolveImage, focused: boolean): DecorationSet {
+interface Preview {
+  decorations: DecorationSet;
+  /** The images' source texts: the cursor steps over them in one go. */
+  images: DecorationSet;
+}
+
+function buildPreview(view: EditorView, resolve: ResolveImage, focused: boolean): Preview {
   const { state } = view;
   const doc = state.doc;
   const active = focused ? activeLines(state) : new Set<number>();
   const mode = modeOf(doc);
   const out: Range<Decoration>[] = [];
+  const pictures: Range<Decoration>[] = [];
   const touchesActive = (from: number, to: number) => {
     const a = doc.lineAt(from).number;
     const b = doc.lineAt(to).number;
@@ -635,7 +637,7 @@ function buildPreview(view: EditorView, resolve: ResolveImage, focused: boolean)
     return false;
   };
 
-  if (mode === "code") return Decoration.none;
+  if (mode === "code") return { decorations: Decoration.none, images: Decoration.none };
 
   for (const { from, to } of view.visibleRanges) {
     // Markdown markers (# ** ` > ~~) disappear off the cursor lines.
@@ -668,10 +670,11 @@ function buildPreview(view: EditorView, resolve: ResolveImage, focused: boolean)
       images.push([m.index!, m.index! + m[0].length, m[1], alt, width]);
     }
     for (const [a, b, id, alt, width] of images) {
+      // Also on the cursor line: a file name and an id are nothing to edit.
       const widget = new ImageWidget(id.toLowerCase(), alt, width, b - a, resolve);
-      // On the cursor line the source stays editable and the picture follows it.
-      if (touchesActive(at(a), at(b))) out.push(Decoration.widget({ widget, side: 1 }).range(at(b)));
-      else out.push(Decoration.replace({ widget }).range(at(a), at(b)));
+      const picture = Decoration.replace({ widget }).range(at(a), at(b));
+      out.push(picture);
+      pictures.push(picture);
     }
 
     for (const m of text.matchAll(RE_SPAN)) {
@@ -715,7 +718,7 @@ function buildPreview(view: EditorView, resolve: ResolveImage, focused: boolean)
       if (!touchesActive(a, b)) out.push(hide.range(a, a + 2), hide.range(b - 2, b));
     }
   }
-  return Decoration.set(out, true);
+  return { decorations: Decoration.set(out, true), images: Decoration.set(pictures, true) };
 }
 
 /** The user is in the editor (even if the whole window is momentarily unfocused). */
@@ -726,9 +729,9 @@ function editing(view: EditorView): boolean {
 function preview(resolve: ResolveImage) {
   return ViewPlugin.fromClass(
     class {
-      decorations: DecorationSet;
+      preview: Preview;
       constructor(view: EditorView) {
-        this.decorations = buildPreview(view, resolve, editing(view));
+        this.preview = buildPreview(view, resolve, editing(view));
       }
       update(u: ViewUpdate) {
         const images = u.transactions.some((tr) => tr.effects.some((e) => e.is(imagesChanged)));
@@ -740,11 +743,14 @@ function preview(resolve: ResolveImage) {
           u.focusChanged ||
           syntaxTree(u.startState) !== syntaxTree(u.state)
         ) {
-          this.decorations = buildPreview(u.view, resolve, editing(u.view));
+          this.preview = buildPreview(u.view, resolve, editing(u.view));
         }
       }
     },
-    { decorations: (v) => v.decorations },
+    {
+      decorations: (v) => v.preview.decorations,
+      provide: (p) => EditorView.atomicRanges.of((view) => view.plugin(p)?.preview.images ?? Decoration.none),
+    },
   );
 }
 
@@ -769,24 +775,27 @@ const markdownStyle = HighlightStyle.define([
 /**
  * Inserts an attachment reference on a line of its own at the cursor. Line 1 is
  * the Joplin title, so the image never goes there: on the title it lands just
- * below it, and an empty note gets `title` as its first line.
+ * below it, and an empty note gets `title` as its first line. The cursor ends up
+ * on the line after the image, ready to write.
  */
 export function insertBlock(view: EditorView, text: string, title = "") {
   const doc = view.state.doc;
   let { from, to } = view.state.selection.main;
   let insert: string;
+  let after = 0; // from the end of the inserted text to the next line
   if (doc.length === 0) {
     insert = `${title}\n${text}\n`;
   } else if (doc.lineAt(from).number === 1) {
     from = to = doc.line(1).to;
     insert = `\n${text}` + (doc.lines === 1 ? "\n" : "");
+    after = doc.lines === 1 ? 0 : 1;
   } else {
     const line = doc.lineAt(from);
     insert = (from > line.from ? "\n" : "") + text + "\n";
   }
   view.dispatch({
     changes: { from, to, insert },
-    selection: { anchor: from + insert.length },
+    selection: { anchor: from + insert.length + after },
     scrollIntoView: true,
   });
   view.focus();
