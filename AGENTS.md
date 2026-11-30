@@ -155,9 +155,11 @@ repo or its history (code, docs, licenses, manifests, commit authors). Do not na
   JPEG, with orientation 1 and no thumbnail (`tests/exif.test.ts`). Android itself hides the
   position in photos picked from the gallery from apps without `ACCESS_MEDIA_LOCATION`. Checked with
   mock data (`?platform=android|ios`) and in the iPhone simulator (iOS 27.2: two photos, one
-  HEIC, stored as 2560 px JPEGs, GPS kept; iOS hands HEIC library photos over as JPEG; the camera opens); on Android the app
-  with the button runs on a Pixel Fold, but picking and taking a photo there are **not checked
-  yet**, nor is anything on a real iPhone.
+  HEIC, stored as 2560 px JPEGs, GPS kept; iOS hands HEIC library photos over as JPEG; the camera opens). On a Pixel Fold
+  (Android 17, debug APK) the owner tried it all (reported 2026-11-30): taking a photo, picking
+  one from the gallery, "Text (OCR)", writing and Backspace below a photo, opening and closing
+  the Fold with the camera open. It works, but **inserting a photo is very slow** there (see
+  Known gaps). Nothing is checked on a real iPhone.
 - Handwriting and sketches (`lib/components/Sketch.svelte`, header button and Mod-Shift-D):
   one Omarchy toolbar over two engines. Tools: ballpoint pen, pencil, highlighter (and
   fountain pen on iPadOS), a pixel eraser and a stroke eraser (tap the eraser again to
@@ -349,6 +351,11 @@ repo or its history (code, docs, licenses, manifests, commit authors). Do not na
 
 **Known gaps / next steps**
 - Tags are synced but not shown.
+- Android: inserting a photo is very slow (Pixel Fold, debug APK, 2026-11-30). **Not measured
+  yet.** Suspects, from reading the code: the bytes cross the IPC as a JSON array of numbers,
+  which `body_bytes()` clones and then parses (an unoptimised Rust build makes this worse);
+  `preparePhoto` decodes and re-encodes the picture before the Image / Text question; nothing
+  on screen says that work is going on. Time the steps, and a release build, before changing it.
 - Sketches made before editable sketches (2026-10-17) hold no strokes and can only be
   replaced; another client that re-encodes a sketch PNG drops its strokes too.
 - Mobile: timer notifications are not scheduled, so they do not fire while the app is
