@@ -101,6 +101,8 @@ const summary = (n: (typeof notes)[number]): NoteSummary => ({
 });
 const subtree = (root: string): string[] => [root, ...folders.filter((f) => f.parent_id === root).flatMap((f) => subtree(f.id))];
 
+const mockPlatform =
+  (typeof location !== "undefined" && new URLSearchParams(location.search).get("platform")) || "macos";
 const status: Status = {
   // `?setup` in the URL starts from the first-run setup screen.
   configured: !(typeof location !== "undefined" && new URLSearchParams(location.search).has("setup")),
@@ -110,8 +112,9 @@ const status: Status = {
   e2ee: true,
   locked: false,
   hotkey: "Alt+A",
-  mobile: false,
-  platform: "macos",
+  // `?platform=android` or `?platform=ios` shows the phone interface.
+  mobile: mockPlatform !== "macos",
+  platform: mockPlatform,
   omarchy: false,
   local: false,
   whole_joplin: false,

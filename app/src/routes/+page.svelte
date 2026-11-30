@@ -43,6 +43,7 @@
   import Palette from "$lib/components/Palette.svelte";
   import Settings from "$lib/components/Settings.svelte";
   import Sketch from "$lib/components/Sketch.svelte";
+  import { preparePhoto } from "$lib/photo";
   import { readSketchData, type SketchData } from "$lib/sketchData";
 
   type Level = "folders" | "list" | "note";
@@ -67,6 +68,7 @@
   let moveId = $state<string | null>(null); // note being moved (null = the open one)
   let settings = $state(false);
   let moreMenu = $state(false);
+  let photoMenu = $state(false); // Android: gallery or camera
   let sketch = $state(false); // handwriting / drawing canvas
   /** The sketch being edited (its tag in the note) and its saved strokes. */
   let sketchEditing: SketchEdit | null = null;
@@ -108,7 +110,7 @@
   const ipad = $derived(status?.platform === "ios" && !!status.tablet);
   /** Leftmost column, which leaves room for the macOS traffic lights. */
   const leftmost = $derived(showSidebar ? "sidebar" : showList ? "list" : "editor");
-  const overlayOpen = $derived(sidebarOverlay || !!palette || settings || moreMenu);
+  const overlayOpen = $derived(sidebarOverlay || !!palette || settings || moreMenu || photoMenu);
   const barVisible = $derived(
     !prefs.autoHideToolbar || touch || nearTop || overlayOpen || syncState === "error" || layout === "stack",
   );
@@ -117,6 +119,15 @@
   // they follow the toolbar.
   $effect(() => {
     if (mac) void api.setWindowControls(leftmost !== "editor" || barVisible);
+  });
+
+  // iOS zooms the page into any text field smaller than 16px and stays zoomed, with
+  // part of the toolbar off screen. The app has its own text size, so the scale is fixed.
+  $effect(() => {
+    if (status?.platform !== "ios") return;
+    document
+      .querySelector('meta[name="viewport"]')
+      ?.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1");
   });
 
   $effect(() => savePrefs(prefs));
@@ -643,6 +654,37 @@
     }
   }
 
+  // ----------------------------------------------------------------- photos
+
+  let galleryInput: HTMLInputElement | undefined = $state();
+  let cameraInput: HTMLInputElement | undefined = $state();
+
+  /**
+   * Opens the phone's picker; it must run inside the tap. iOS offers photos, camera
+   * and files by itself, Android needs a separate input for the camera.
+   */
+  function pickPhotos(input: HTMLInputElement | undefined) {
+    photoMenu = false;
+    // The system may close the app while the camera is open: save first.
+    void flush();
+    input?.click();
+  }
+
+  async function photosPicked(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const files = [...(input.files ?? [])];
+    input.value = ""; // picking the same photo again must fire "change" again
+    if (!files.length) return;
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    try {
+      const photos: File[] = [];
+      for (const f of files) photos.push(await preparePhoto(f, stamp));
+      await handleImages(photos);
+    } catch (err) {
+      say(errText(err));
+    }
+  }
+
   // ------------------------------------------------------------ handwriting
 
   /** A sketch tapped in the note reopens on the canvas with its strokes. */
@@ -763,6 +805,7 @@
     }
     if (e.key !== "Escape") return;
     if (moreMenu) moreMenu = false;
+    else if (photoMenu) photoMenu = false;
     else if (palette) palette = null;
     else if (sidebarOverlay) sidebarOverlay = false;
     else if (settings) settings = false;
@@ -857,6 +900,25 @@
         {#if status && !status.mobile}
           <button class="icon" class:on={pinned} title={t("act.pin")} aria-label={t("act.pin")} onclick={togglePin}>{@html icons.pin}</button>
           <button class="icon" title={t("act.capture")} aria-label={t("act.capture")} onclick={() => void captureText()}>{@html icons.capture}</button>
+        {/if}
+        {#if status?.mobile}
+          <span class="anchor">
+            <button
+              class="icon"
+              title={t("act.addImage")}
+              aria-label={t("act.addImage")}
+              onclick={() => (status?.platform === "android" ? (photoMenu = !photoMenu) : pickPhotos(galleryInput))}>{@html icons.image}</button
+            >
+            {#if photoMenu}
+              <div class="menu-scrim" onclick={() => (photoMenu = false)} role="presentation"></div>
+              <div class="menu photo" role="menu">
+                <button role="menuitem" onclick={() => pickPhotos(galleryInput)}>{@html icons.image} {t("img.gallery")}</button>
+                <button role="menuitem" onclick={() => pickPhotos(cameraInput)}>{@html icons.camera} {t("img.camera")}</button>
+              </div>
+            {/if}
+          </span>
+          <input class="picker" type="file" accept="image/*" multiple bind:this={galleryInput} onchange={photosPicked} aria-hidden="true" tabindex="-1" />
+          <input class="picker" type="file" accept="image/*" capture="environment" bind:this={cameraInput} onchange={photosPicked} aria-hidden="true" tabindex="-1" />
         {/if}
         <button class="icon" title={t("act.draw")} aria-label={t("act.draw")} onclick={() => (sketch = true)}>{@html icons.draw}</button>
         <span class="anchor">
@@ -1138,6 +1200,7 @@
     color: var(--accent);
   }
   .back {
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 2px;
@@ -1156,6 +1219,9 @@
   }
   .anchor {
     position: relative;
+  }
+  .picker {
+    display: none;
   }
   .meta {
     flex: none;
@@ -1253,6 +1319,12 @@
     border: 0;
     border-top: 1px solid var(--line);
     margin: 4px 0;
+  }
+  /* Centred under its button: right-aligned it would leave a narrow phone's screen. */
+  .menu.photo {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
   }
   .menu-row {
     display: flex;

@@ -36,6 +36,16 @@ repo or its history (code, docs, licenses, manifests, commit authors). Do not na
   cursor; images stay visible there too. Underline is `++…++` (Joplin), not `__…__`
   (Markdown bold).
 - OCR with Apple Vision (tested in the real app); tesseract/grim/slurp path for Linux.
+  Android (2026-11-30, **type-checked only: the Kotlin is not built and nothing has run**): ML
+  Kit Text Recognition 16.0.1, Latin model inside the app (`OcrPlugin.kt` in `gen/android`,
+  registered by `ocr::android_plugin()`, not callable from the page: no permission is granted).
+  `ocr::recognize` blocks and passes the image through a file in the cache folder, deleted after
+  use. ML Kit keeps images and text on the phone but reports usage metrics to Google
+  through `com.google.android.datatransport`; the manifest removes that library's
+  `TransportBackendDiscovery`, so the reports should be dropped (read in its source, **to be
+  confirmed on a phone by watching the network**). Type-check without the NDK: `cargo check -p
+  omanote --lib --target aarch64-linux-android` with `CC_/CXX_/AR_aarch64_linux_android` set to
+  stubs that write empty files (and a separate `CARGO_TARGET_DIR`).
 - 8 LTR languages; Omarchy look (JetBrains Mono, 22 bundled themes, live system theme).
 - Navigation (2026-11 revamp, folder-centred like a classic notes app, Omarchy look): the
   layout follows the window width, not the platform (`routes/+page.svelte`): ≥ 1000 px three
@@ -129,6 +139,23 @@ repo or its history (code, docs, licenses, manifests, commit authors). Do not na
   Local files are `resources/<id>.<ext>`, built only by `Store::blob_path`: `id` and
   `file_extension` come from the server, so the id must be 32 hex digits and the extension
   keeps only ASCII letters and digits (≤ 20); `fetch_resource` ignores malformed ids.
+- iOS zooms the page into text fields under 16 px and stays zoomed: on iOS `+page.svelte` sets
+  `maximum-scale=1` in the viewport tag (checked in the iPhone simulator).
+- Photos on phones (`status.mobile`, toolbar button "Add image", 2026-11-30): file inputs in
+  `+page.svelte`. iOS shows its own menu (library, camera, files) and needs
+  `NSCameraUsageDescription` (in `project.yml` and `Info.plist`), or it ends the app at "Take
+  Photo". Android gets a menu: gallery, or a second input with `capture` that wry's
+  `RustWebChromeClient` turns into `ACTION_IMAGE_CAPTURE`, which needs the `<queries>` entry in
+  the manifest and no CAMERA permission (a declared one would have to be granted). wry never
+  deletes the camera's file: `MainActivity.deleteCameraCopies()` does at the next start.
+  `lib/photo.ts` (`tests/photo.test.ts`) fits JPEG photos to 2560 px (Android sends bytes as
+  JSON numbers) and turns HEIC into JPEG; other formats stay as they are. GPS and the other
+  EXIF data are **kept on purpose** (owner's choice): `lib/exif.ts` copies them into the scaled
+  JPEG, with orientation 1 and no thumbnail (`tests/exif.test.ts`). Android itself hides the
+  position in photos picked from the gallery from apps without `ACCESS_MEDIA_LOCATION`. Checked with
+  mock data (`?platform=android|ios`) and in the iPhone simulator (iOS 27.2: two photos, one
+  HEIC, stored as 2560 px JPEGs, GPS kept; iOS hands HEIC library photos over as JPEG; the camera opens); the Android side is **neither built nor
+  run yet**, and no real phone was used.
 - Handwriting and sketches (`lib/components/Sketch.svelte`, header button and Mod-Shift-D):
   one Omarchy toolbar over two engines. Tools: ballpoint pen, pencil, highlighter (and
   fountain pen on iPadOS), a pixel eraser and a stroke eraser (tap the eraser again to
@@ -323,7 +350,7 @@ repo or its history (code, docs, licenses, manifests, commit authors). Do not na
 - Sketches made before editable sketches (2026-10-17) hold no strokes and can only be
   replaced; another client that re-encodes a sketch PNG drops its strokes too.
 - Mobile: timer notifications are not scheduled, so they do not fire while the app is
-  suspended; OCR on Android missing (ML Kit plugin planned).
+  suspended.
 - Items the sync cannot read are skipped; their errors now go to
   `<data dir>/sync-errors.log` (last ~500 lines). `fetch_resource` fetches an unknown
   resource item from the server on demand, and Settings → "Risincronizza tutto"
@@ -431,7 +458,7 @@ repo or its history (code, docs, licenses, manifests, commit authors). Do not na
 cargo test                          # all Rust tests (core, CLI/MCP, app: timer, theme, OCR)
 npm run --prefix app test           # calculator and note-mode tests
 npm run --prefix app check          # Svelte/TypeScript type check
-npm run --prefix app dev            # UI in a browser with mock data (src/lib/mock.ts; add ?setup for first run)
+npm run --prefix app dev            # UI in a browser with mock data (src/lib/mock.ts; add ?setup for first run, ?platform=android or ios for phones)
 npm run --prefix app tauri dev      # desktop app
 cargo run -p omanote-cli -- --help  # CLI
 ```

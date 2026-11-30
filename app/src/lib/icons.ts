@@ -117,6 +117,8 @@ export const icons = {
   redo: glyph("redo"),
   /** Confirm. */
   check: glyph("check"),
+  /** Take a photo. */
+  camera: glyph("camera"),
   /** New note (compose). */
   compose: glyph("compose"),
   /** Show or hide the folders sidebar. */

@@ -58,6 +58,7 @@ export const CODEPOINTS = {
   "info": 0xf02fd,
   "cloudOk": 0xf12cc,
   "cloudOff": 0xf0164,
+  "camera": 0xf0d5d,
   "ruler": 0xf046d,
   "lasso": 0xf0f03,
   "md-chevron_up": 0xf0143,

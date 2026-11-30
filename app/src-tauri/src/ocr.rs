@@ -1,7 +1,7 @@
 //! Screenshot-to-text, fully on device (no image ever leaves the machine):
 //! * macOS / iOS: Apple Vision (`VNRecognizeTextRequest`);
 //! * Linux: `tesseract`, which Omarchy ships (honours `OMARCHY_OCR_LANGS`);
-//! * Android: not available yet.
+//! * Android: ML Kit with the model inside the app (`OcrPlugin.kt`).
 
 #[allow(dead_code)]
 pub const UNSUPPORTED: &str = "OCR_UNSUPPORTED";
@@ -94,7 +94,53 @@ fn tesseract_langs() -> Result<String, String> {
     Ok(if langs.is_empty() { "eng".into() } else { langs.join("+") })
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "linux")))]
+#[cfg(target_os = "android")]
+static ANDROID: std::sync::OnceLock<(tauri::plugin::PluginHandle<tauri::Wry>, tauri::AppHandle)> =
+    std::sync::OnceLock::new();
+
+/// Loads the Kotlin half. Android only: the other systems are called directly.
+#[cfg(target_os = "android")]
+pub fn android_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
+    tauri::plugin::Builder::new("ocr")
+        .setup(|app, api| {
+            let _ = ANDROID.set((api.register_android_plugin("app.omanote", "OcrPlugin")?, app.clone()));
+            Ok(())
+        })
+        .build()
+}
+
+/// Blocks until ML Kit has finished: never call it on the main thread. The image goes
+/// through a file in the app's cache (a command's arguments are JSON), deleted after use.
+#[cfg(target_os = "android")]
+pub fn recognize(image: &[u8]) -> Result<String, String> {
+    use tauri::Manager;
+
+    #[derive(serde::Deserialize)]
+    struct Recognized {
+        text: String,
+    }
+    struct Temp(std::path::PathBuf);
+    impl Drop for Temp {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_file(&self.0);
+        }
+    }
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+    let failed = |e: String| format!("OCR_FAILED|{e}");
+    let (plugin, app) = ANDROID.get().ok_or(UNSUPPORTED)?;
+    let dir = app.path().app_cache_dir().map_err(|e| failed(e.to_string()))?;
+    std::fs::create_dir_all(&dir).map_err(|e| failed(e.to_string()))?;
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let file = Temp(dir.join(format!("ocr-{n}")));
+    omanote_core::private_fs::write(&file.0, image).map_err(|e| failed(e.to_string()))?;
+    let result: Recognized = plugin
+        .run_mobile_plugin("recognize", serde_json::json!({ "path": file.0 }))
+        .map_err(|e| failed(e.to_string()))?;
+    Ok(result.text)
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "linux", target_os = "android")))]
 pub fn recognize(_image: &[u8]) -> Result<String, String> {
     Err(UNSUPPORTED.into())
 }

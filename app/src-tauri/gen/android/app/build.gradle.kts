@@ -100,6 +100,8 @@ repositories {
 
 dependencies {
     implementation("rustls:rustls-platform-verifier:0.1.1")
+    // OcrPlugin.kt: the variant with the Latin model inside the app, not the Play services one.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("androidx.webkit:webkit:1.14.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.activity:activity-ktx:1.10.1")
