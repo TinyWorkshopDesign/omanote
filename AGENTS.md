@@ -36,14 +36,14 @@ repo or its history (code, docs, licenses, manifests, commit authors). Do not na
   cursor; images stay visible there too. Underline is `++…++` (Joplin), not `__…__`
   (Markdown bold).
 - OCR with Apple Vision (tested in the real app); tesseract/grim/slurp path for Linux.
-  Android (2026-11-30, **type-checked only: the Kotlin is not built and nothing has run**): ML
-  Kit Text Recognition 16.0.1, Latin model inside the app (`OcrPlugin.kt` in `gen/android`,
+  Android (2026-11-30, run on a Pixel Fold, Android 17: four lines with Italian, Polish, German
+  and Spanish letters read exactly in about 0.3 s): ML Kit Text Recognition 16.0.1, Latin model inside the app (`OcrPlugin.kt` in `gen/android`,
   registered by `ocr::android_plugin()`, not callable from the page: no permission is granted).
   `ocr::recognize` blocks and passes the image through a file in the cache folder, deleted after
   use. ML Kit keeps images and text on the phone but reports usage metrics to Google
   through `com.google.android.datatransport`; the manifest removes that library's
-  `TransportBackendDiscovery`, so the reports should be dropped (read in its source, **to be
-  confirmed on a phone by watching the network**). Type-check without the NDK: `cargo check -p
+  `TransportBackendDiscovery`, so the reports are dropped (the phone's log says "Transport
+  backend 'cct' is not registered"; the network itself was not watched). Type-check without the NDK: `cargo check -p
   omanote --lib --target aarch64-linux-android` with `CC_/CXX_/AR_aarch64_linux_android` set to
   stubs that write empty files (and a separate `CARGO_TARGET_DIR`).
 - 8 LTR languages; Omarchy look (JetBrains Mono, 22 bundled themes, live system theme).
@@ -154,8 +154,9 @@ repo or its history (code, docs, licenses, manifests, commit authors). Do not na
   JPEG, with orientation 1 and no thumbnail (`tests/exif.test.ts`). Android itself hides the
   position in photos picked from the gallery from apps without `ACCESS_MEDIA_LOCATION`. Checked with
   mock data (`?platform=android|ios`) and in the iPhone simulator (iOS 27.2: two photos, one
-  HEIC, stored as 2560 px JPEGs, GPS kept; iOS hands HEIC library photos over as JPEG; the camera opens); the Android side is **neither built nor
-  run yet**, and no real phone was used.
+  HEIC, stored as 2560 px JPEGs, GPS kept; iOS hands HEIC library photos over as JPEG; the camera opens); on Android the app
+  with the button runs on a Pixel Fold, but picking and taking a photo there are **not checked
+  yet**, nor is anything on a real iPhone.
 - Handwriting and sketches (`lib/components/Sketch.svelte`, header button and Mod-Shift-D):
   one Omarchy toolbar over two engines. Tools: ballpoint pen, pencil, highlighter (and
   fountain pen on iPadOS), a pixel eraser and a stroke eraser (tap the eraser again to
