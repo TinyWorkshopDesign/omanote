@@ -198,4 +198,4 @@ Tags, signed iOS and Android builds, scheduled timer notifications on mobile.
 
 ## License
 
-[MIT](LICENSE). Third-party material and its licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MITNC-1.0](LICENSE). Third-party material and its licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

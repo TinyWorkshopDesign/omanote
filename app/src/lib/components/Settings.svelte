@@ -581,7 +581,7 @@
           </div>
           <div class="group">
             <div class="row"><span class="label">{t("set.version")}</span><span class="value">{version}</span></div>
-            <div class="row"><span class="label">{t("set.license")}</span><span class="value">MIT</span></div>
+            <div class="row"><span class="label">{t("set.license")}</span><span class="value">MITNC-1.0</span></div>
             <div class="row">
               <span class="label">{t("set.source")}</span>
               <button class="link" onclick={() => void openLink("https://github.com/TinyWorkshopDesign/omanote")}>github.com/TinyWorkshopDesign/omanote</button>

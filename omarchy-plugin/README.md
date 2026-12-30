@@ -132,10 +132,10 @@ repository, `omarchy-plugin/install.sh` installs the working copy.
 
 ## License
 
-MIT (see `LICENSE`). The icons are glyphs of the Nerd Font the Omarchy bar already uses;
-nothing else is bundled. The only dependency is the Omanote app (MIT).
+MITNC-1.0 (see `LICENSE`). The icons are glyphs of the Nerd Font the Omarchy bar already uses;
+nothing else is bundled. The only dependency is the Omanote app (MITNC-1.0).
 
 ## Support
 
-Omanote is free and open source (MIT). If it is useful to you, you can
+Omanote is available under MITNC-1.0. If it is useful to you, you can
 [support it on Ko-fi](https://ko-fi.com/K8C82AR8S0).
