@@ -397,7 +397,7 @@ repo or its history (code, docs, licenses, manifests, commit authors). Do not na
     is GCM associated data, the key a UTF-16LE string) are read; every master key must
     decrypt to hexadecimal data (vectors made with node:crypto as Joplin does).
 - Search is a linear scan (fine for hundreds of notes; add FTS5 if needed).
-- Source of truth: **GitHub** `TinyWorkshopDesign/omanote` (**public** since 2026-09-24, MIT;
+- Source of truth: **GitHub** `TinyWorkshopDesign/omanote` (**public** since 2026-09-24, MITNC-1.0;
   `omanote-archive` is the old private repo with pre-cleanup history, do not push to it),
   branch `main`. Share code between machines with git, never through Syncthing:
   `.git` is excluded from Syncthing on the dev Mac.
