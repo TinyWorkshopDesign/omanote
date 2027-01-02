@@ -1,6 +1,6 @@
 # Third-party notices
 
-Omanote is released under the [MIT License](LICENSE). It bundles or derives
+Omanote's own code on this branch is released under the [MIT + No Claude License (MITNC-1.0)](LICENSE). It bundles or derives
 material from the projects below, each under its own license.
 
 | Material | Where | Source | License |
